@@ -82,9 +82,7 @@ def sync_reports():
                     # Check if content is actually a file (sometimes they return HTML error pages with 200 OK)
                     content_type = response.headers.get('Content-Type', '')
                     if 'text/html' in content_type:
-                         print(f'Failed to download {school_no}: Response was HTML (likely no file found).')
-                         print('Aborting to prevent blocking.')
-                         sys.exit(1)
+                         print(f'Failed to download {school_no}: Response was HTML (likely no report available). Skipping this one.')
                     else:
                         with open(output_filename, 'wb') as out_file:
                             for chunk in response.iter_content(chunk_size=8192):
