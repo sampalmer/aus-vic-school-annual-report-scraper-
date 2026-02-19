@@ -148,8 +148,6 @@ class TestDocxExtractor(unittest.TestCase):
 
         # Wellbeing
         # Sense of Connectedness
-        # Wellbeing
-        # Sense of Connectedness
         self.assertEqual(data['wellbeing'].sense_of_connectedness_4_6_percentage, '77.0%')
         self.assertEqual(data['wellbeing'].sense_of_connectedness_4_6_similar_schools, '71.6%')
         
@@ -200,16 +198,12 @@ class TestDocxExtractor(unittest.TestCase):
         # Learning
         # Teacher Judgement
         self.assertEqual(data['learning'].teacher_judgement_english_p_6_percentage, '89.7%')
-        self.assertEqual(data['learning'].teacher_judgement_english_p_6_similar_schools, '91.1%') # Corrected from 83.5%
+        self.assertEqual(data['learning'].teacher_judgement_english_p_6_similar_schools, '91.1%')
         
         self.assertIsNone(data['learning'].teacher_judgement_english_7_10_percentage)
         
         self.assertEqual(data['learning'].teacher_judgement_math_p_6_percentage, '91.5%')
-        # Based on previous debug output order:
-        # [4] English -> [9] 83.5%
-        # Next Similar Schools was [18] -> 75.6%. Could this be Math?
-        # Let's assume 75.6% for Math for now and verify.
-        self.assertEqual(data['learning'].teacher_judgement_math_p_6_similar_schools, '90.8%') # Corrected from 75.6%
+        self.assertEqual(data['learning'].teacher_judgement_math_p_6_similar_schools, '90.8%')
         
         self.assertIsNone(data['learning'].teacher_judgement_math_7_10_percentage)
         
