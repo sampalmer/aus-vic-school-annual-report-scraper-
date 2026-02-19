@@ -128,63 +128,166 @@ class DocxExtractor:
                          if match: return match.group(0)
                 return None
 
+            def get_similar_val(tbl):
+                for r_idx, row in enumerate(tbl):
+                    row_text = " ".join(row)
+                    # Relaxed matching
+                    if "Similar Schools" in row_text:
+                        # Use the SAME column index as the main value
+                        if 0 <= val_col_idx < len(row):
+                             val = row[val_col_idx]
+                             match = re.search(r"(\d+\.?\d*)%", val)
+                             if match: return match.group(0)
+                        # Fallback
+                        for cell in row:
+                             match = re.search(r"(\d+\.?\d*)%", cell)
+                             if match: return match.group(0)
+                return None
+
             # Teacher Judgement
             if "English" in header_text:
-                if "Years Prep" in header_text and learning.teacher_judgement_english_p_6_percentage is None:
-                    if len(table) > 1: learning.teacher_judgement_english_p_6_percentage = get_val(table)
-                if "Years 7" in header_text and learning.teacher_judgement_english_7_10_percentage is None:
-                    if len(table) > 1: learning.teacher_judgement_english_7_10_percentage = get_val(table)
-            
+                if "Years Prep" in header_text:
+                     if learning.teacher_judgement_english_p_6_percentage is None:
+                         if len(table) > 1: learning.teacher_judgement_english_p_6_percentage = get_val(table)
+                     if learning.teacher_judgement_english_p_6_similar_schools is None:
+                         learning.teacher_judgement_english_p_6_similar_schools = get_similar_val(table)
+                         
+                if "Years 7" in header_text:
+                     if learning.teacher_judgement_english_7_10_percentage is None:
+                         if len(table) > 1: learning.teacher_judgement_english_7_10_percentage = get_val(table)
+                     if learning.teacher_judgement_english_7_10_similar_schools is None:
+                         learning.teacher_judgement_english_7_10_similar_schools = get_similar_val(table)
+
             if "Mathematics" in header_text:
-                if "Years Prep" in header_text and learning.teacher_judgement_math_p_6_percentage is None:
-                    learning.teacher_judgement_math_p_6_percentage = get_val(table)
-                if "Years 7" in header_text and learning.teacher_judgement_math_7_10_percentage is None:
-                    learning.teacher_judgement_math_7_10_percentage = get_val(table)
+                if "Years Prep" in header_text:
+                     if learning.teacher_judgement_math_p_6_percentage is None:
+                        learning.teacher_judgement_math_p_6_percentage = get_val(table)
+                     if learning.teacher_judgement_math_p_6_similar_schools is None:
+                        learning.teacher_judgement_math_p_6_similar_schools = get_similar_val(table)
+
+                if "Years 7" in header_text:
+                     if learning.teacher_judgement_math_7_10_percentage is None:
+                        learning.teacher_judgement_math_7_10_percentage = get_val(table)
+                     if learning.teacher_judgement_math_7_10_similar_schools is None:
+                        learning.teacher_judgement_math_7_10_similar_schools = get_similar_val(table)
 
             # NAPLAN
             if "Reading" in header_text:
                  val = get_val(table)
-                 if "Year 3" in header_text and learning.naplan_year3_reading is None: learning.naplan_year3_reading = val
-                 if "Year 5" in header_text and learning.naplan_year5_reading is None: learning.naplan_year5_reading = val
-                 if "Year 7" in header_text and learning.naplan_year7_reading is None: learning.naplan_year7_reading = val
-                 if "Year 9" in header_text and learning.naplan_year9_reading is None: learning.naplan_year9_reading = val
+                 sim_val = get_similar_val(table)
+                 if "Year 3" in header_text: 
+                     if learning.naplan_year3_reading is None: learning.naplan_year3_reading = val
+                     if learning.naplan_year3_reading_similar_schools is None: learning.naplan_year3_reading_similar_schools = sim_val
+                 if "Year 5" in header_text: 
+                     if learning.naplan_year5_reading is None: learning.naplan_year5_reading = val
+                     if learning.naplan_year5_reading_similar_schools is None: learning.naplan_year5_reading_similar_schools = sim_val
+                 if "Year 7" in header_text: 
+                     if learning.naplan_year7_reading is None: learning.naplan_year7_reading = val
+                     if learning.naplan_year7_reading_similar_schools is None: learning.naplan_year7_reading_similar_schools = sim_val
+                 if "Year 9" in header_text: 
+                     if learning.naplan_year9_reading is None: learning.naplan_year9_reading = val
+                     if learning.naplan_year9_reading_similar_schools is None: learning.naplan_year9_reading_similar_schools = sim_val
             
             if "Numeracy" in header_text:
                  val = get_val(table)
-                 if "Year 3" in header_text and learning.naplan_year3_numeracy is None: learning.naplan_year3_numeracy = val
-                 if "Year 5" in header_text and learning.naplan_year5_numeracy is None: learning.naplan_year5_numeracy = val
-                 if "Year 7" in header_text and learning.naplan_year7_numeracy is None: learning.naplan_year7_numeracy = val
-                 if "Year 9" in header_text and learning.naplan_year9_numeracy is None: learning.naplan_year9_numeracy = val
+                 sim_val = get_similar_val(table)
+                 if "Year 3" in header_text: 
+                     if learning.naplan_year3_numeracy is None: learning.naplan_year3_numeracy = val
+                     if learning.naplan_year3_numeracy_similar_schools is None: learning.naplan_year3_numeracy_similar_schools = sim_val
+                 if "Year 5" in header_text: 
+                     if learning.naplan_year5_numeracy is None: learning.naplan_year5_numeracy = val
+                     if learning.naplan_year5_numeracy_similar_schools is None: learning.naplan_year5_numeracy_similar_schools = sim_val
+                 if "Year 7" in header_text: 
+                     if learning.naplan_year7_numeracy is None: learning.naplan_year7_numeracy = val
+                     if learning.naplan_year7_numeracy_similar_schools is None: learning.naplan_year7_numeracy_similar_schools = sim_val
+                 if "Year 9" in header_text: 
+                     if learning.naplan_year9_numeracy is None: learning.naplan_year9_numeracy = val
+                     if learning.naplan_year9_numeracy_similar_schools is None: learning.naplan_year9_numeracy_similar_schools = sim_val
 
-            # VCE
+             # VCE
             if "Victorian Senior Secondary Certificate" in header_text:
                  if learning.vce_completion_rate is None: learning.vce_completion_rate = get_val(table)
+                 if learning.vce_completion_rate_similar_schools is None: learning.vce_completion_rate_similar_schools = get_similar_val(table)
             
             if "Mean study score" in header_text:
-                 for cell in header_row:
-                      match = re.match(r"^(\d+\.?\d*)$", cell.strip())
-                      if match and learning.vce_mean_study_score is None: 
-                          learning.vce_mean_study_score = match.group(0)
+                 def get_val_num(tbl, row_start=0):
+                    # Iterate rows from row_start
+                    for r_i in range(row_start, len(tbl)):
+                         row = tbl[r_i]
+                         # Try specific column first
+                         if 0 <= val_col_idx < len(row):
+                             val = row[val_col_idx]
+                             match = re.search(r"(\d{1,2}\.\d{1,2})", val)
+                             if match and float(match.group(0)) <= 50: return match.group(0)
+                         # Fallback: search row for decimal number (score)
+                         for cell in row:
+                             match = re.search(r"(\d{1,2}\.\d{1,2})", cell)
+                             if match and float(match.group(0)) <= 50: return match.group(0)
+                    return None
+                 
+                 def get_similar_val_num(tbl):
+                    for r_idx, row in enumerate(tbl):
+                        row_text = " ".join(row)
+                        # Relaxed match for VCE Mean Study Score
+                        if "Similar Schools" in row_text:
+                            if 0 <= val_col_idx < len(row):
+                                 val = row[val_col_idx]
+                                 match = re.search(r"(\d{1,2}\.\d{1,2})", val)
+                                 if match and float(match.group(0)) <= 50: return match.group(0)
+                            # Fallback
+                            for cell in row:
+                                 match = re.search(r"(\d{1,2}\.\d{1,2})", cell)
+                                 if match and float(match.group(0)) <= 50: return match.group(0)
+                    return None
+
+                 if learning.vce_mean_study_score is None: learning.vce_mean_study_score = get_val_num(table)
+                 if learning.vce_mean_study_score_similar_schools is None: learning.vce_mean_study_score_similar_schools = get_similar_val_num(table)
 
         # 2. Text Extraction (Fallback and for Primary)
         for i, text in enumerate(metrics):
+            
+            # Helper to find similar schools in text
+            def get_text_similar(start_idx):
+                for k in range(start_idx, min(start_idx+10, len(metrics))):
+                     if "Similar Schools" in metrics[k]: # Relaxed match
+                         # Look for % in next few lines
+                         for m in range(k+1, min(k+5, len(metrics))):
+                             if "%" in metrics[m]: return metrics[m]
+                return None
+
             # Teacher Judgement - English
             if "English" in text:
                 is_prep = "Years Prep" in text or (i+1 < len(metrics) and "Years Prep" in metrics[i+1])
-                if is_prep and learning.teacher_judgement_english_p_6_percentage is None:
-                    for j in range(i+1, min(i+10, len(metrics))):
-                        if "%" in metrics[j]:
-                             learning.teacher_judgement_english_p_6_percentage = metrics[j]
-                             break
+                if is_prep:
+                    if learning.teacher_judgement_english_p_6_percentage is None:
+                        # Scan forward for School Percentage
+                        found_school_val = False
+                        for j in range(i+1, min(i+10, len(metrics))):
+                            if "%" in metrics[j] and not found_school_val:
+                                 learning.teacher_judgement_english_p_6_percentage = metrics[j]
+                                 found_school_val = True
+                                 continue
+                            
+                            # After finding school val, look for Similar Schools
+                            if found_school_val:
+                                if "Similar Schools average" in metrics[j] or "Similar Schools" in metrics[j]:
+                                     for m in range(j+1, min(j+5, len(metrics))):
+                                         if "%" in metrics[m]:
+                                             if learning.teacher_judgement_english_p_6_similar_schools is None:
+                                                 learning.teacher_judgement_english_p_6_similar_schools = metrics[m]
+                                             break
             
             # Teacher Judgement - Math
             if "Mathematics" in text:
                 is_prep = "Years Prep" in text or (i+1 < len(metrics) and "Years Prep" in metrics[i+1])
-                if is_prep and learning.teacher_judgement_math_p_6_percentage is None:
-                    for j in range(i+1, min(i+10, len(metrics))):
-                        if "%" in metrics[j]:
-                             learning.teacher_judgement_math_p_6_percentage = metrics[j]
-                             break
+                if is_prep:
+                    if learning.teacher_judgement_math_p_6_percentage is None:
+                        for j in range(i+1, min(i+10, len(metrics))):
+                            if "%" in metrics[j]:
+                                 learning.teacher_judgement_math_p_6_percentage = metrics[j]
+                                 if learning.teacher_judgement_math_p_6_similar_schools is None:
+                                     learning.teacher_judgement_math_p_6_similar_schools = get_text_similar(j)
+                                 break
             
             # NAPLAN
             for year in ['3', '5', '7', '9']:
@@ -193,115 +296,198 @@ class DocxExtractor:
                         current_val = getattr(learning, f'naplan_year{year}_reading')
                         if "%" in metrics[j] and current_val is None:
                             setattr(learning, f'naplan_year{year}_reading', metrics[j])
+                            if getattr(learning, f'naplan_year{year}_reading_similar_schools') is None:
+                                setattr(learning, f'naplan_year{year}_reading_similar_schools', get_text_similar(j))
                             break
                 if "Numeracy" in text and f"Year {year}" in metrics[i+1]:
                      for j in range(i+1, min(i+15, len(metrics))):
                         current_val = getattr(learning, f'naplan_year{year}_numeracy')
                         if "%" in metrics[j] and current_val is None:
                              setattr(learning, f'naplan_year{year}_numeracy', metrics[j])
+                             if getattr(learning, f'naplan_year{year}_numeracy_similar_schools') is None:
+                                setattr(learning, f'naplan_year{year}_numeracy_similar_schools', get_text_similar(j))
                              break
 
 
     def _extract_wellbeing_metrics(self, wellbeing, metrics, tables):
         # 1. Tables
         for table in tables:
-            header = " ".join(table[0]).replace('\n', ' ')
+            header_row = table[0]
+            header_text = " ".join(header_row).replace('\n', ' ')
             
             val_col_idx = -1
-            for k, h in enumerate(table[0]):
+            for k, h in enumerate(header_row):
                 if "Latest year" in h:
                     val_col_idx = k
                     break
-            if val_col_idx == -1: val_col_idx = len(table[0]) - 1
+            if val_col_idx == -1: val_col_idx = len(header_row) - 1
 
-            def get_val(tbl):
-                 if len(tbl) > 1 and len(tbl[1]) > val_col_idx:
-                     match = re.search(r"(\d+\.?\d*)%", tbl[1][val_col_idx])
-                     if match: return match.group(0)
-                 return None
+            def get_val(tbl, row_start=1):
+                if len(tbl) > row_start:
+                     row = tbl[row_start]
+                     if 0 <= val_col_idx < len(row):
+                         val = row[val_col_idx]
+                         match = re.search(r"(\d+\.?\d*)%", val)
+                         if match: return match.group(0)
+                     for cell in row:
+                         match = re.search(r"(\d+\.?\d*)%", cell)
+                         if match: return match.group(0)
+                return None
 
-            if "Sense of Connectedness" in header:
+            def get_similar_val(tbl):
+                for r_idx, row in enumerate(tbl):
+                    row_text = " ".join(row)
+                    if "Similar Schools average" in row_text:
+                        if 0 <= val_col_idx < len(row):
+                             val = row[val_col_idx]
+                             match = re.search(r"(\d+\.?\d*)%", val)
+                             if match: return match.group(0)
+                        for cell in row:
+                             match = re.search(r"(\d+\.?\d*)%", cell)
+                             if match: return match.group(0)
+                return None
+
+            if "Sense of Connectedness" in header_text:
                 val = get_val(table)
-                if "Years 4" in header and wellbeing.sense_of_connectedness_4_6_percentage is None: 
-                    wellbeing.sense_of_connectedness_4_6_percentage = val
-                if "Years 7" in header and wellbeing.sense_of_connectedness_7_12_percentage is None: 
-                    wellbeing.sense_of_connectedness_7_12_percentage = val
+                sim_val = get_similar_val(table)
+                if "Years 4" in header_text: 
+                    if wellbeing.sense_of_connectedness_4_6_percentage is None: wellbeing.sense_of_connectedness_4_6_percentage = val
+                    if wellbeing.sense_of_connectedness_4_6_similar_schools is None: wellbeing.sense_of_connectedness_4_6_similar_schools = sim_val
+                if "Years 7" in header_text: 
+                    if wellbeing.sense_of_connectedness_7_12_percentage is None: wellbeing.sense_of_connectedness_7_12_percentage = val
+                    if wellbeing.sense_of_connectedness_7_12_similar_schools is None: wellbeing.sense_of_connectedness_7_12_similar_schools = sim_val
 
-            if "Management of Bullying" in header:
+            if "Management of Bullying" in header_text:
                 val = get_val(table)
-                if "Years 4" in header and wellbeing.management_of_bullying_4_6_percentage is None: 
-                    wellbeing.management_of_bullying_4_6_percentage = val
-                if "Years 7" in header and wellbeing.management_of_bullying_7_12_percentage is None: 
-                    wellbeing.management_of_bullying_7_12_percentage = val
+                sim_val = get_similar_val(table)
+                if "Years 4" in header_text: 
+                    if wellbeing.management_of_bullying_4_6_percentage is None: wellbeing.management_of_bullying_4_6_percentage = val
+                    if wellbeing.management_of_bullying_4_6_similar_schools is None: wellbeing.management_of_bullying_4_6_similar_schools = sim_val
+                if "Years 7" in header_text: 
+                    if wellbeing.management_of_bullying_7_12_percentage is None: wellbeing.management_of_bullying_7_12_percentage = val
+                    if wellbeing.management_of_bullying_7_12_similar_schools is None: wellbeing.management_of_bullying_7_12_similar_schools = sim_val
 
-        # 2. Text
+        # 2. Text Extraction
         for i, text in enumerate(metrics):
-            if "Sense of Connectedness" in text:
-                 for j in range(i+1, min(i+10, len(metrics))):
-                    if "%" in metrics[j]:
-                         if wellbeing.sense_of_connectedness_4_6_percentage is None:
+            def get_text_similar(start_idx):
+                for k in range(start_idx, min(start_idx+10, len(metrics))):
+                     if "Similar Schools average" in metrics[k]:
+                         for m in range(k+1, min(k+5, len(metrics))):
+                             if "%" in metrics[m]: return metrics[m]
+                return None
+
+            if "Sense of Connectedness" in text and ("Years 4" in text or (i+1 < len(metrics) and "Years 4" in metrics[i+1])):
+                 if wellbeing.sense_of_connectedness_4_6_percentage is None:
+                     for j in range(i+1, min(i+10, len(metrics))):
+                         if "%" in metrics[j]:
                              wellbeing.sense_of_connectedness_4_6_percentage = metrics[j]
-                         break
-            if "Management of Bullying" in text:
-                 for j in range(i+1, min(i+10, len(metrics))):
-                    if "%" in metrics[j]:
-                         if wellbeing.management_of_bullying_4_6_percentage is None:
+                             if wellbeing.sense_of_connectedness_4_6_similar_schools is None:
+                                 wellbeing.sense_of_connectedness_4_6_similar_schools = get_text_similar(j)
+                             break
+            
+            if "Management of Bullying" in text and ("Years 4" in text or (i+1 < len(metrics) and "Years 4" in metrics[i+1])):
+                 if wellbeing.management_of_bullying_4_6_percentage is None:
+                     for j in range(i+1, min(i+10, len(metrics))):
+                         if "%" in metrics[j]:
                              wellbeing.management_of_bullying_4_6_percentage = metrics[j]
-                         break
+                             if wellbeing.management_of_bullying_4_6_similar_schools is None:
+                                 wellbeing.management_of_bullying_4_6_similar_schools = get_text_similar(j)
+                             break
 
     def _extract_engagement_metrics(self, engagement, metrics, tables):
         # 1. Tables
         for table in tables:
-            header = " ".join(table[0]).replace('\n', ' ')
+            header_row = table[0]
+            header_text = " ".join(header_row).replace('\n', ' ')
             
             val_col_idx = -1
-            for k, h in enumerate(table[0]):
+            for k, h in enumerate(header_row):
                 if "Latest year" in h:
                     val_col_idx = k
                     break
-            if val_col_idx == -1: val_col_idx = len(table[0]) - 1
+            if val_col_idx == -1: val_col_idx = len(header_row) - 1
 
-            def get_val_txt(tbl):
-                 if len(tbl) > 1:
-                     # Check columns
-                     if len(tbl[1]) > val_col_idx:
-                         return tbl[1][val_col_idx]
-                 return None
+            def get_val(tbl, row_start=1):
+                if len(tbl) > row_start:
+                     row = tbl[row_start]
+                     if 0 <= val_col_idx < len(row):
+                         val = row[val_col_idx]
+                         # Supports numbers (absence) and percentages
+                         match = re.search(r"(\d+\.?\d*%?)", val) 
+                         if match: return match.group(0)
+                     for cell in row:
+                         match = re.search(r"(\d+\.?\d*%?)", cell)
+                         if match: return match.group(0)
+                return None
             
-            if "Student Absence" in header:
-                 val = get_val_txt(table)
-                 # Clean value
-                 if val:
-                     match = re.match(r"^\d+\.?\d*$", val)
-                     if match: val = match.group(0)
-                 
-                 if "Years Prep" in header and engagement.average_absence_days_p_6 is None: 
-                     engagement.average_absence_days_p_6 = val
-                 if "Years 7" in header and engagement.average_absence_days_7_12 is None: 
-                     engagement.average_absence_days_7_12 = val
+            def get_similar_val(tbl):
+                 for r_idx, row in enumerate(tbl):
+                    row_text = " ".join(row)
+                    if "Similar Schools average" in row_text:
+                        if 0 <= val_col_idx < len(row):
+                             val = row[val_col_idx]
+                             match = re.search(r"(\d+\.?\d*%?)", val)
+                             if match: return match.group(0)
+                        for cell in row:
+                             match = re.search(r"(\d+\.?\d*%?)", cell)
+                             if match: return match.group(0)
+                 return None
 
-            if "Student Retention" in header:
-                 val = get_val_txt(table)
-                 if val:
-                      match = re.search(r"(\d+\.?\d*)%", val)
-                      if match and engagement.student_retention_percentage is None: 
-                          engagement.student_retention_percentage = match.group(0)
+            if "Average Number of Student Absence Days" in header_text or "Student Absence" in header_text:
+                val = get_val(table)
+                sim_val = get_similar_val(table)
+                # Check for "Years Prep" or "Years 7" in header OR row 0
+                if "Years Prep" in header_text or "Years Prep" in " ".join(table[0]):
+                    if engagement.average_absence_days_p_6 is None: engagement.average_absence_days_p_6 = val
+                    if engagement.average_absence_days_p_6_similar_schools is None: engagement.average_absence_days_p_6_similar_schools = sim_val
+                if "Years 7" in header_text or "Years 7" in " ".join(table[0]):
+                    if engagement.average_absence_days_7_12 is None: engagement.average_absence_days_7_12 = val
+                    if engagement.average_absence_days_7_12_similar_schools is None: engagement.average_absence_days_7_12_similar_schools = sim_val
+            
+            if "Student Retention" in header_text:
+                 if engagement.student_retention_percentage is None: engagement.student_retention_percentage = get_val(table)
+                 if engagement.student_retention_percentage_similar_schools is None: engagement.student_retention_percentage_similar_schools = get_similar_val(table)
 
-            if "Student Exits" in header:
-                 val = get_val_txt(table)
-                 if val:
-                      match = re.search(r"(\d+\.?\d*)%", val)
-                      if match and engagement.student_exits_percentage is None: 
-                          engagement.student_exits_percentage = match.group(0)
+            if "Student Exits" in header_text:
+                 if engagement.student_exits_percentage is None: engagement.student_exits_percentage = get_val(table)
+                 if engagement.student_exits_percentage_similar_schools is None: engagement.student_exits_percentage_similar_schools = get_similar_val(table)
 
-        # 2. Text
+        # 2. Text Extraction
         for i, text in enumerate(metrics):
-            if "School average number of absence days" in text:
-                 for j in range(i+1, min(i+5, len(metrics))):
-                    if re.match(r"^\d+\.?\d*$", metrics[j]):
-                         if engagement.average_absence_days_p_6 is None:
-                            engagement.average_absence_days_p_6 = metrics[j] 
-                         break
+            def get_text_similar(start_idx):
+                for k in range(start_idx, min(start_idx+10, len(metrics))):
+                     if "Similar Schools average" in metrics[k]:
+                         for m in range(k+1, min(k+5, len(metrics))):
+                             # Number or percentage
+                             match = re.search(r"(\d+\.?\d*%?)", metrics[m])
+                             if match: return match.group(0)
+                return None
+
+            if "School average number of absence days" in text or "Average Number of Student Absence Days" in text:
+                 # Assume P-6 if not specified, or checks later
+                 is_p6 = True
+                 if "Years 7" in text: is_p6 = False
+                 
+                 if is_p6:
+                     if engagement.average_absence_days_p_6 is None or engagement.average_absence_days_p_6_similar_schools is None:
+                         for j in range(i+1, min(i+10, len(metrics))):
+                             # Strict number match to avoid text like "Latest year"
+                             if re.match(r"^\s*\d+\.?\d*\s*$", metrics[j]):
+                                 if engagement.average_absence_days_p_6 is None:
+                                     engagement.average_absence_days_p_6 = metrics[j].strip()
+                                 if engagement.average_absence_days_p_6_similar_schools is None:
+                                     engagement.average_absence_days_p_6_similar_schools = get_text_similar(j)
+                                 break
+                 else:
+                     # Years 7-12
+                     if engagement.average_absence_days_7_12 is None or engagement.average_absence_days_7_12_similar_schools is None:
+                         for j in range(i+1, min(i+10, len(metrics))):
+                             if re.match(r"^\s*\d+\.?\d*\s*$", metrics[j]):
+                                 if engagement.average_absence_days_7_12 is None:
+                                     engagement.average_absence_days_7_12 = metrics[j].strip()
+                                 if engagement.average_absence_days_7_12_similar_schools is None:
+                                     engagement.average_absence_days_7_12_similar_schools = get_text_similar(j)
+                                 break
 
     def _extract_val_from_table(self, table, row_trigger):
         # Deprecated helper, using inline logic now
