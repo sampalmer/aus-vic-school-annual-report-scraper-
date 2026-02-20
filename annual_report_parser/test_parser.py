@@ -49,6 +49,7 @@ class TestDocxExtractor(unittest.TestCase):
 
         # VCE
         self.assertEqual(data['learning'].vce_completion_rate, '96.7%')
+        self.assertEqual(data['learning'].vce_completion_rate_similar_schools, '96.5%')
         self.assertEqual(data['learning'].vce_mean_study_score, '24.6')
         
         # Wellbeing
@@ -66,9 +67,7 @@ class TestDocxExtractor(unittest.TestCase):
         # Student Absence
         self.assertIsNone(data['engagement'].average_absence_days_p_6)
         self.assertEqual(data['engagement'].average_absence_days_7_12, '39.8')
-        # Note: Similar schools for absence might be missing in this test setup if not extracted or asserted previously?
-        # Checking previous file content: Lines 62 "Similar Schools (Engagement)" only listed retention and exits.
-        # So I will stick to existing assertions but group them.
+        self.assertEqual(data['engagement'].average_absence_days_7_12_similar_schools, '35.0')
         
         # Student Retention
         self.assertEqual(data['engagement'].student_retention_percentage, '61.8%')
@@ -139,12 +138,6 @@ class TestDocxExtractor(unittest.TestCase):
         self.assertEqual(data['learning'].vce_completion_rate, '100.0%')
         self.assertEqual(data['learning'].vce_completion_rate_similar_schools, '96.7%')
         self.assertEqual(data['learning'].vce_mean_study_score, '32.2')
-        # Note: Vce similar schools assertions were not present in previous file content for this test.
-        # Assuming VCE Mean Study Score Similar Schools is also desired if available
-        # Based on Secondary report debug, it was 96.5, but for Combined it might be different. 
-        # I'll leave this commented out or guess a value and fix if it fails?
-        # Let's remove the assertion for now as I don't have the value, or rely on verification.
-        # self.assertEqual(data['learning'].vce_mean_study_score_similar_schools, '28.8') 
 
         # Wellbeing
         # Sense of Connectedness
