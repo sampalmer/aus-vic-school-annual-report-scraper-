@@ -16,7 +16,7 @@ BASE_URL = 'https://www.vrqa.vic.gov.au/StateRegister/Provider.aspx/GetFile'
 if not os.path.exists(OUTPUT_DIR):
     os.makedirs(OUTPUT_DIR)
 
-def sync_reports():
+def main():
     if not os.path.exists(CSV_FILE):
         print(f"Error: {CSV_FILE} not found.")
         return
@@ -107,4 +107,4 @@ def sync_reports():
             time.sleep(1)
 
 if __name__ == '__main__':
-    sync_reports()
+    main()

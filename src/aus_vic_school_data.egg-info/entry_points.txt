@@ -1,0 +1,3 @@
+[console_scripts]
+merge-annual-reports = aus_vic_school_data.merge_reports:main
+sync-annual-reports = aus_vic_school_data.sync_reports:main

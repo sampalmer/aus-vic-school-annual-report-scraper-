@@ -3,7 +3,7 @@ import os
 import glob
 import argparse
 from dataclasses import asdict
-from annual_report_parser.parser import DocxExtractor
+from .annual_report_parser.parser import DocxExtractor
 
 def extract_school_data(report_path):
     extractor = DocxExtractor(report_path)

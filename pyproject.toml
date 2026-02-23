@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aus_vic_school_data"
+version = "0.1.0"
+description = "Tools to parse and merge Australian Victorian school annual reports"
+readme = "README.md"
+requires-python = ">=3.8"
+dependencies = [
+    "certifi==2026.1.4",
+    "charset-normalizer==3.4.4",
+    "idna==3.11",
+    "requests==2.32.5",
+    "urllib3==2.6.3",
+    "python-docx==1.2.0"
+]
+
+[project.scripts]
+sync-annual-reports = "aus_vic_school_data.sync_reports:main"
+merge-annual-reports = "aus_vic_school_data.merge_reports:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

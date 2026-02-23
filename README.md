@@ -21,8 +21,8 @@ To set up the environment, it is recommended to use a virtual environment:
 python3 -m venv .venv
 source .venv/bin/activate  # On Windows, use `.venv\Scripts\activate`
 
-# Install dependencies
-pip install -r requirements.txt
+# Install the package and its dependencies
+pip install -e .
 ```
 
 ## Usage
@@ -37,7 +37,7 @@ Download the [Victorian School Locations](https://discover.data.vic.gov.au/datas
 Run the sync script to download the annual reports for all schools in the dataset:
 
 ```shell
-python3 sync_annual_reports.py
+sync-annual-reports
 ```
 This will download the `.docx` report files into the `./annual-reports/` directory.
 
@@ -46,7 +46,7 @@ This will download the `.docx` report files into the `./annual-reports/` directo
 After downloading the reports, extract their data and merge it with the original school locations dataset:
 
 ```shell
-python3 merge_reports.py --csv sources/school-locations.csv --reports annual-reports --output combined_school_data.csv
+merge-annual-reports --csv sources/school-locations.csv --reports annual-reports --output combined_school_data.csv
 ```
 This will generate a `combined_school_data.csv` file, which contains all the original school location columns alongside the newly extracted performance summary metrics from the `.docx` reports.
 
@@ -55,5 +55,5 @@ This will generate a `combined_school_data.csv` file, which contains all the ori
 To verify the extraction and merging logic, run the unit test suite:
 
 ```shell
-python3 -m unittest discover
+python3 -m unittest discover -s tests
 ```

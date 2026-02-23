@@ -1,5 +1,5 @@
 import unittest
-from annual_report_parser.parser import DocxExtractor
+from aus_vic_school_data.annual_report_parser.parser import DocxExtractor
 
 class TestDocxExtractor(unittest.TestCase):
     def test_extract_performance_summary_data_secondary(self):

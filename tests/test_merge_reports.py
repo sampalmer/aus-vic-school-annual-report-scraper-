@@ -3,7 +3,7 @@ import os
 import csv
 import tempfile
 import shutil
-from merge_reports import process_reports
+from aus_vic_school_data.merge_reports import process_reports
 
 class TestMergeReports(unittest.TestCase):
     def setUp(self):

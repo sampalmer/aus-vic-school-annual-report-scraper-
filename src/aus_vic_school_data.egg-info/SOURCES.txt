@@ -1,0 +1,16 @@
+README.md
+pyproject.toml
+src/aus_vic_school_data/__init__.py
+src/aus_vic_school_data/merge_reports.py
+src/aus_vic_school_data/sync_reports.py
+src/aus_vic_school_data.egg-info/PKG-INFO
+src/aus_vic_school_data.egg-info/SOURCES.txt
+src/aus_vic_school_data.egg-info/dependency_links.txt
+src/aus_vic_school_data.egg-info/entry_points.txt
+src/aus_vic_school_data.egg-info/requires.txt
+src/aus_vic_school_data.egg-info/top_level.txt
+src/aus_vic_school_data/annual_report_parser/__init__.py
+src/aus_vic_school_data/annual_report_parser/models.py
+src/aus_vic_school_data/annual_report_parser/parser.py
+tests/test_merge_reports.py
+tests/test_parser.py
