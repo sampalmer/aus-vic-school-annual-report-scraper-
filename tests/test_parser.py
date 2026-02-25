@@ -241,5 +241,63 @@ class TestDocxExtractor(unittest.TestCase):
         self.assertIsNone(data['engagement'].student_retention_percentage)
         self.assertIsNone(data['engagement'].student_exits_percentage)
 
+    def test_extract_nda_ndp(self):
+        # We can pass any dummy valid docx to initialize the class
+        from aus_vic_school_data.annual_report_parser.models import Learning, Wellbeing, Engagement
+        extractor = DocxExtractor('data/sample/primary-sample-report.docx')
+        
+        # Test Learning
+        learning = Learning()
+        tables = [
+            [
+                ["Mathematics Years Prep to 6", "Latest year"],
+                ["School percent", "NDA"],
+                ["Similar Schools average:", "NDP"]
+            ],
+            [
+                ["English Years 7 to 10", "Latest year"],
+                ["School percent", "NDP"],
+                ["Similar Schools average:", "NDA"]
+            ],
+            [
+                ["Victorian Senior Secondary Certificate", "Latest year"],
+                ["School percent", "NDA"],
+                ["Similar Schools average:", "NDP"]
+            ]
+        ]
+        extractor._extract_learning_metrics(learning, [], tables)
+        self.assertEqual(learning.teacher_judgement_math_p_6_percentage, "NDA")
+        self.assertEqual(learning.teacher_judgement_math_p_6_similar_schools, "NDP")
+        self.assertEqual(learning.teacher_judgement_english_7_10_percentage, "NDP")
+        self.assertEqual(learning.teacher_judgement_english_7_10_similar_schools, "NDA")
+        self.assertEqual(learning.vce_completion_rate, "NDA")
+        self.assertEqual(learning.vce_completion_rate_similar_schools, "NDP")
+
+        # Test Wellbeing
+        wellbeing = Wellbeing()
+        tables = [
+             [
+                 ["Sense of Connectedness Years 4 to 6", "Latest year"],
+                 ["School percent", "NDA"],
+                 ["Similar Schools average:", "NDP"]
+             ]
+        ]
+        extractor._extract_wellbeing_metrics(wellbeing, [], tables)
+        self.assertEqual(wellbeing.sense_of_connectedness_4_6_percentage, "NDA")
+        self.assertEqual(wellbeing.sense_of_connectedness_4_6_similar_schools, "NDP")
+
+        # Test Engagement
+        engagement = Engagement()
+        tables = [
+             [
+                 ["Average Number of Student Absence Days Years Prep to 6", "Latest year"],
+                 ["School percent", "NDA"],
+                 ["Similar Schools average:", "NDP"]
+             ]
+        ]
+        extractor._extract_engagement_metrics(engagement, [], tables)
+        self.assertEqual(engagement.average_absence_days_p_6, "NDA")
+        self.assertEqual(engagement.average_absence_days_p_6_similar_schools, "NDP")
+
 if __name__ == '__main__':
     unittest.main()

@@ -119,12 +119,12 @@ class DocxExtractor:
                      # First try specific column if valid and in range
                      if 0 <= val_col_idx < len(row):
                          val = row[val_col_idx]
-                         match = re.search(r"(\d+\.?\d*)%", val)
+                         match = re.search(r"(NDA|NDP|\d+\.?\d*%)", val)
                          if match: return match.group(0)
                          
                      # Fallback: Search generic percentage in the row (First one found)
                      for cell in row:
-                         match = re.search(r"(\d+\.?\d*)%", cell)
+                         match = re.search(r"(NDA|NDP|\d+\.?\d*%)", cell)
                          if match: return match.group(0)
                 return None
 
@@ -136,11 +136,11 @@ class DocxExtractor:
                         # Use the SAME column index as the main value
                         if 0 <= val_col_idx < len(row):
                              val = row[val_col_idx]
-                             match = re.search(r"(\d+\.?\d*)%", val)
+                             match = re.search(r"(NDA|NDP|\d+\.?\d*%)", val)
                              if match: return match.group(0)
                         # Fallback
                         for cell in row:
-                             match = re.search(r"(\d+\.?\d*)%", cell)
+                             match = re.search(r"(NDA|NDP|\d+\.?\d*%)", cell)
                              if match: return match.group(0)
                 return None
 
@@ -217,12 +217,16 @@ class DocxExtractor:
                          # Try specific column first
                          if 0 <= val_col_idx < len(row):
                              val = row[val_col_idx]
-                             match = re.search(r"(\d{1,2}\.\d{1,2})", val)
-                             if match and float(match.group(0)) <= 50: return match.group(0)
+                             match = re.search(r"(NDA|NDP|\d{1,2}\.\d{1,2})", val)
+                             if match:
+                                 if match.group(0) in ["NDA", "NDP"]: return match.group(0)
+                                 if float(match.group(0)) <= 50: return match.group(0)
                          # Fallback: search row for decimal number (score)
                          for cell in row:
-                             match = re.search(r"(\d{1,2}\.\d{1,2})", cell)
-                             if match and float(match.group(0)) <= 50: return match.group(0)
+                             match = re.search(r"(NDA|NDP|\d{1,2}\.\d{1,2})", cell)
+                             if match:
+                                 if match.group(0) in ["NDA", "NDP"]: return match.group(0)
+                                 if float(match.group(0)) <= 50: return match.group(0)
                     return None
                  
                  if learning.vce_mean_study_score is None: learning.vce_mean_study_score = get_val_num(table)
@@ -311,10 +315,10 @@ class DocxExtractor:
                      row = tbl[row_start]
                      if 0 <= val_col_idx < len(row):
                          val = row[val_col_idx]
-                         match = re.search(r"(\d+\.?\d*)%", val)
+                         match = re.search(r"(NDA|NDP|\d+\.?\d*%)", val)
                          if match: return match.group(0)
                      for cell in row:
-                         match = re.search(r"(\d+\.?\d*)%", cell)
+                         match = re.search(r"(NDA|NDP|\d+\.?\d*%)", cell)
                          if match: return match.group(0)
                 return None
 
@@ -324,10 +328,10 @@ class DocxExtractor:
                     if "Similar Schools average" in row_text:
                         if 0 <= val_col_idx < len(row):
                              val = row[val_col_idx]
-                             match = re.search(r"(\d+\.?\d*)%", val)
+                             match = re.search(r"(NDA|NDP|\d+\.?\d*%)", val)
                              if match: return match.group(0)
                         for cell in row:
-                             match = re.search(r"(\d+\.?\d*)%", cell)
+                             match = re.search(r"(NDA|NDP|\d+\.?\d*%)", cell)
                              if match: return match.group(0)
                 return None
 
@@ -396,11 +400,11 @@ class DocxExtractor:
                      row = tbl[row_start]
                      if 0 <= val_col_idx < len(row):
                          val = row[val_col_idx]
-                         # Supports numbers (absence) and percentages
-                         match = re.search(r"(\d+\.?\d*%?)", val) 
+                         # Supports numbers (absence), percentages, and NDA/NDP
+                         match = re.search(r"(NDA|NDP|\d+\.?\d*%?)", val) 
                          if match: return match.group(0)
                      for cell in row:
-                         match = re.search(r"(\d+\.?\d*%?)", cell)
+                         match = re.search(r"(NDA|NDP|\d+\.?\d*%?)", cell)
                          if match: return match.group(0)
                 return None
             
@@ -410,10 +414,10 @@ class DocxExtractor:
                     if "Similar Schools average" in row_text:
                         if 0 <= val_col_idx < len(row):
                              val = row[val_col_idx]
-                             match = re.search(r"(\d+\.?\d*%?)", val)
+                             match = re.search(r"(NDA|NDP|\d+\.?\d*%?)", val)
                              if match: return match.group(0)
                         for cell in row:
-                             match = re.search(r"(\d+\.?\d*%?)", cell)
+                             match = re.search(r"(NDA|NDP|\d+\.?\d*%?)", cell)
                              if match: return match.group(0)
                  return None
 
