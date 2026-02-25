@@ -119,12 +119,12 @@ class DocxExtractor:
                      # First try specific column if valid and in range
                      if 0 <= val_col_idx < len(row):
                          val = row[val_col_idx]
-                         match = re.search(r"(NDA|NDP|\d+\.?\d*%)", val)
+                         match = re.search(r"(NDA|NDP|\d+\.?\d*%?)", val)
                          if match: return match.group(0)
                          
                      # Fallback: Search generic percentage in the row (First one found)
                      for cell in row:
-                         match = re.search(r"(NDA|NDP|\d+\.?\d*%)", cell)
+                         match = re.search(r"(NDA|NDP|\d+\.?\d*%?)", cell)
                          if match: return match.group(0)
                 return None
 
@@ -136,11 +136,11 @@ class DocxExtractor:
                         # Use the SAME column index as the main value
                         if 0 <= val_col_idx < len(row):
                              val = row[val_col_idx]
-                             match = re.search(r"(NDA|NDP|\d+\.?\d*%)", val)
+                             match = re.search(r"(NDA|NDP|\d+\.?\d*%?)", val)
                              if match: return match.group(0)
                         # Fallback
                         for cell in row:
-                             match = re.search(r"(NDA|NDP|\d+\.?\d*%)", cell)
+                             match = re.search(r"(NDA|NDP|\d+\.?\d*%?)", cell)
                              if match: return match.group(0)
                 return None
 
@@ -240,7 +240,8 @@ class DocxExtractor:
                      if "Similar Schools" in metrics[k]: # Relaxed match
                          # Look for % in next few lines
                          for m in range(k+1, min(k+5, len(metrics))):
-                             if "%" in metrics[m]: return metrics[m]
+                             val = metrics[m].strip()
+                             if "%" in val or val in ["NDA", "NDP"]: return val
                 return None
 
             # Teacher Judgement - English
@@ -251,8 +252,9 @@ class DocxExtractor:
                         # Scan forward for School Percentage
                         found_school_val = False
                         for j in range(i+1, min(i+10, len(metrics))):
-                            if "%" in metrics[j] and not found_school_val:
-                                 learning.teacher_judgement_english_p_6_percentage = metrics[j]
+                            val = metrics[j].strip()
+                            if ("%" in val or val in ["NDA", "NDP"]) and not found_school_val:
+                                 learning.teacher_judgement_english_p_6_percentage = val
                                  found_school_val = True
                                  continue
                             
@@ -260,9 +262,10 @@ class DocxExtractor:
                             if found_school_val:
                                 if "Similar Schools average" in metrics[j] or "Similar Schools" in metrics[j]:
                                      for m in range(j+1, min(j+5, len(metrics))):
-                                         if "%" in metrics[m]:
+                                         sim_val = metrics[m].strip()
+                                         if "%" in sim_val or sim_val in ["NDA", "NDP"]:
                                              if learning.teacher_judgement_english_p_6_similar_schools is None:
-                                                 learning.teacher_judgement_english_p_6_similar_schools = metrics[m]
+                                                 learning.teacher_judgement_english_p_6_similar_schools = sim_val
                                              break
             
             # Teacher Judgement - Math
@@ -271,8 +274,9 @@ class DocxExtractor:
                 if is_prep:
                     if learning.teacher_judgement_math_p_6_percentage is None:
                         for j in range(i+1, min(i+10, len(metrics))):
-                            if "%" in metrics[j]:
-                                 learning.teacher_judgement_math_p_6_percentage = metrics[j]
+                            val = metrics[j].strip()
+                            if "%" in val or val in ["NDA", "NDP"]:
+                                 learning.teacher_judgement_math_p_6_percentage = val
                                  if learning.teacher_judgement_math_p_6_similar_schools is None:
                                      learning.teacher_judgement_math_p_6_similar_schools = get_text_similar(j)
                                  break
@@ -282,16 +286,18 @@ class DocxExtractor:
                 if "Reading" in text and f"Year {year}" in metrics[i+1]:
                     for j in range(i+1, min(i+15, len(metrics))):
                         current_val = getattr(learning, f'naplan_year{year}_reading')
-                        if "%" in metrics[j] and current_val is None:
-                            setattr(learning, f'naplan_year{year}_reading', metrics[j])
+                        val = metrics[j].strip()
+                        if ("%" in val or val in ["NDA", "NDP"]) and current_val is None:
+                            setattr(learning, f'naplan_year{year}_reading', val)
                             if getattr(learning, f'naplan_year{year}_reading_similar_schools') is None:
                                 setattr(learning, f'naplan_year{year}_reading_similar_schools', get_text_similar(j))
                             break
                 if "Numeracy" in text and f"Year {year}" in metrics[i+1]:
                      for j in range(i+1, min(i+15, len(metrics))):
                         current_val = getattr(learning, f'naplan_year{year}_numeracy')
-                        if "%" in metrics[j] and current_val is None:
-                             setattr(learning, f'naplan_year{year}_numeracy', metrics[j])
+                        val = metrics[j].strip()
+                        if ("%" in val or val in ["NDA", "NDP"]) and current_val is None:
+                             setattr(learning, f'naplan_year{year}_numeracy', val)
                              if getattr(learning, f'naplan_year{year}_numeracy_similar_schools') is None:
                                 setattr(learning, f'naplan_year{year}_numeracy_similar_schools', get_text_similar(j))
                              break
@@ -315,10 +321,10 @@ class DocxExtractor:
                      row = tbl[row_start]
                      if 0 <= val_col_idx < len(row):
                          val = row[val_col_idx]
-                         match = re.search(r"(NDA|NDP|\d+\.?\d*%)", val)
+                         match = re.search(r"(NDA|NDP|\d+\.?\d*%?)", val)
                          if match: return match.group(0)
                      for cell in row:
-                         match = re.search(r"(NDA|NDP|\d+\.?\d*%)", cell)
+                         match = re.search(r"(NDA|NDP|\d+\.?\d*%?)", cell)
                          if match: return match.group(0)
                 return None
 
@@ -328,10 +334,10 @@ class DocxExtractor:
                     if "Similar Schools average" in row_text:
                         if 0 <= val_col_idx < len(row):
                              val = row[val_col_idx]
-                             match = re.search(r"(NDA|NDP|\d+\.?\d*%)", val)
+                             match = re.search(r"(NDA|NDP|\d+\.?\d*%?)", val)
                              if match: return match.group(0)
                         for cell in row:
-                             match = re.search(r"(NDA|NDP|\d+\.?\d*%)", cell)
+                             match = re.search(r"(NDA|NDP|\d+\.?\d*%?)", cell)
                              if match: return match.group(0)
                 return None
 
@@ -361,14 +367,16 @@ class DocxExtractor:
                 for k in range(start_idx, min(start_idx+10, len(metrics))):
                      if "Similar Schools average" in metrics[k]:
                          for m in range(k+1, min(k+5, len(metrics))):
-                             if "%" in metrics[m]: return metrics[m]
+                             val = metrics[m].strip()
+                             if "%" in val or val in ["NDA", "NDP"]: return val
                 return None
 
             if "Sense of Connectedness" in text and ("Years 4" in text or (i+1 < len(metrics) and "Years 4" in metrics[i+1])):
                  if wellbeing.sense_of_connectedness_4_6_percentage is None:
                      for j in range(i+1, min(i+10, len(metrics))):
-                         if "%" in metrics[j]:
-                             wellbeing.sense_of_connectedness_4_6_percentage = metrics[j]
+                         val = metrics[j].strip()
+                         if "%" in val or val in ["NDA", "NDP"]:
+                             wellbeing.sense_of_connectedness_4_6_percentage = val
                              if wellbeing.sense_of_connectedness_4_6_similar_schools is None:
                                  wellbeing.sense_of_connectedness_4_6_similar_schools = get_text_similar(j)
                              break
@@ -376,8 +384,9 @@ class DocxExtractor:
             if "Management of Bullying" in text and ("Years 4" in text or (i+1 < len(metrics) and "Years 4" in metrics[i+1])):
                  if wellbeing.management_of_bullying_4_6_percentage is None:
                      for j in range(i+1, min(i+10, len(metrics))):
-                         if "%" in metrics[j]:
-                             wellbeing.management_of_bullying_4_6_percentage = metrics[j]
+                         val = metrics[j].strip()
+                         if "%" in val or val in ["NDA", "NDP"]:
+                             wellbeing.management_of_bullying_4_6_percentage = val
                              if wellbeing.management_of_bullying_4_6_similar_schools is None:
                                  wellbeing.management_of_bullying_4_6_similar_schools = get_text_similar(j)
                              break
@@ -447,7 +456,7 @@ class DocxExtractor:
                      if "Similar Schools average" in metrics[k]:
                          for m in range(k+1, min(k+5, len(metrics))):
                              # Number or percentage
-                             match = re.search(r"(\d+\.?\d*%?)", metrics[m])
+                             match = re.search(r"(NDA|NDP|\d+\.?\d*%?)", metrics[m])
                              if match: return match.group(0)
                 return None
 
@@ -460,7 +469,7 @@ class DocxExtractor:
                      if engagement.average_absence_days_p_6 is None or engagement.average_absence_days_p_6_similar_schools is None:
                          for j in range(i+1, min(i+10, len(metrics))):
                              # Strict number match to avoid text like "Latest year"
-                             if re.match(r"^\s*\d+\.?\d*\s*$", metrics[j]):
+                             if re.match(r"^\s*(NDA|NDP|\d+\.?\d*)\s*$", metrics[j]):
                                  if engagement.average_absence_days_p_6 is None:
                                      engagement.average_absence_days_p_6 = metrics[j].strip()
                                  if engagement.average_absence_days_p_6_similar_schools is None:
@@ -470,7 +479,7 @@ class DocxExtractor:
                      # Years 7-12
                      if engagement.average_absence_days_7_12 is None or engagement.average_absence_days_7_12_similar_schools is None:
                          for j in range(i+1, min(i+10, len(metrics))):
-                             if re.match(r"^\s*\d+\.?\d*\s*$", metrics[j]):
+                             if re.match(r"^\s*(NDA|NDP|\d+\.?\d*)\s*$", metrics[j]):
                                  if engagement.average_absence_days_7_12 is None:
                                      engagement.average_absence_days_7_12 = metrics[j].strip()
                                  if engagement.average_absence_days_7_12_similar_schools is None:
@@ -488,25 +497,28 @@ class DocxExtractor:
             profile.school_name = match.group(1).strip()
             
         # Number of students
-        match = re.search(r"A total of (\d+) students were enrolled", text)
+        match = re.search(r"A total of (NDA|NDP|\d+) students were enrolled", text)
         if match:
-            profile.total_students = int(match.group(1))
+            val = match.group(1)
+            profile.total_students = val if val in ["NDA", "NDP"] else int(val)
             
-        match = re.search(r"(\d+) female", text)
+        match = re.search(r"(NDA|NDP|\d+) female", text)
         if match:
-            profile.female_students = int(match.group(1))
+            val = match.group(1)
+            profile.female_students = val if val in ["NDA", "NDP"] else int(val)
 
-        match = re.search(r"(\d+) male", text)
+        match = re.search(r"(NDA|NDP|\d+) male", text)
         if match:
-            profile.male_students = int(match.group(1))
+            val = match.group(1)
+            profile.male_students = val if val in ["NDA", "NDP"] else int(val)
             
         # EAL percentage
-        match = re.search(r"(\d+|NDP)\s+percent of students had English as an additional language", text)
+        match = re.search(r"(NDA|NDP|\d+)\s+percent of students had English as an additional language", text)
         if match:
             profile.eal_percentage = match.group(1)
             
         # Aboriginal percentage
-        match = re.search(r"and\s+(\d+|NDP)\s+percent were Aboriginal or Torres Strait Islander", text)
+        match = re.search(r"and\s+(NDA|NDP|\d+)\s+percent were Aboriginal or Torres Strait Islander", text)
         if match:
             profile.aboriginal_percentage = match.group(1)
             
@@ -531,12 +543,12 @@ class DocxExtractor:
                     if not row: continue
                     row_text = " ".join(row)
                     if "School percentage endorsement" in row_text:
-                        match = re.search(r"(\d+\.?\d*)%", row_text)
+                        match = re.search(r"(NDA|NDP|\d+\.?\d*%)", row_text)
                         if match and profile.parent_satisfaction_school_percentage is None:
                             profile.parent_satisfaction_school_percentage = match.group(0)
                     
                     if "State average" in row_text:
-                        match = re.search(r"(\d+\.?\d*)%", row_text)
+                        match = re.search(r"(NDA|NDP|\d+\.?\d*%)", row_text)
                         if match and profile.parent_satisfaction_state_average is None:
                              profile.parent_satisfaction_state_average = match.group(0)
 
@@ -545,12 +557,12 @@ class DocxExtractor:
                     if not row: continue
                     row_text = " ".join(row)
                     if "School percentage endorsement" in row_text:
-                         match = re.search(r"(\d+\.?\d*)%", row_text)
+                         match = re.search(r"(NDA|NDP|\d+\.?\d*%)", row_text)
                          if match and profile.school_climate_school_percentage is None:
                             profile.school_climate_school_percentage = match.group(0)
                     
                     if "State average" in row_text:
-                        match = re.search(r"(\d+\.?\d*)%", row_text)
+                        match = re.search(r"(NDA|NDP|\d+\.?\d*%)", row_text)
                         if match and profile.school_climate_state_average is None:
                              profile.school_climate_state_average = match.group(0)
 
@@ -565,12 +577,12 @@ class DocxExtractor:
                     if "School percentage endorsement:" in sub_line:
                         if j + 1 < len(lines):
                             val = lines[j+1].strip()
-                            if '%' in val and profile.parent_satisfaction_school_percentage is None:
+                            if ('%' in val or val in ["NDA", "NDP"]) and profile.parent_satisfaction_school_percentage is None:
                                 profile.parent_satisfaction_school_percentage = val
                     if "State average" in sub_line and "primary schools" in sub_line: 
                         if j + 1 < len(lines):
                              val = lines[j+1].strip()
-                             if '%' in val and profile.parent_satisfaction_state_average is None:
+                             if ('%' in val or val in ["NDA", "NDP"]) and profile.parent_satisfaction_state_average is None:
                                 profile.parent_satisfaction_state_average = val
 
             if clean_line == "School Climate":
@@ -579,10 +591,10 @@ class DocxExtractor:
                     if "School percentage endorsement:" in sub_line:
                         if j + 1 < len(lines):
                             val = lines[j+1].strip()
-                            if '%' in val and profile.school_climate_school_percentage is None:
+                            if ('%' in val or val in ["NDA", "NDP"]) and profile.school_climate_school_percentage is None:
                                 profile.school_climate_school_percentage = val
                     if "State average" in sub_line and "primary schools" in sub_line:
                         if j + 1 < len(lines):
                              val = lines[j+1].strip()
-                             if '%' in val and profile.school_climate_state_average is None:
+                             if ('%' in val or val in ["NDA", "NDP"]) and profile.school_climate_state_average is None:
                                 profile.school_climate_state_average = val

@@ -273,6 +273,28 @@ class TestDocxExtractor(unittest.TestCase):
         self.assertEqual(learning.vce_completion_rate, "NDA")
         self.assertEqual(learning.vce_completion_rate_similar_schools, "NDP")
 
+        # Test Learning Text Fallback
+        learning_text = Learning()
+        metrics = [
+            "Mathematics Years Prep to 6",
+            "Latest year",
+            "School average:",
+            "NDA",
+            "Similar Schools average",
+            "NDP",
+            "English Years Prep to 6",
+            "Latest year",
+            "School percent",
+            "NDP",
+            "Similar Schools check",
+            "NDA"
+        ]
+        extractor._extract_learning_metrics(learning_text, metrics, [])
+        self.assertEqual(learning_text.teacher_judgement_math_p_6_percentage, "NDA")
+        self.assertEqual(learning_text.teacher_judgement_math_p_6_similar_schools, "NDP")
+        self.assertEqual(learning_text.teacher_judgement_english_p_6_percentage, "NDP")
+        self.assertEqual(learning_text.teacher_judgement_english_p_6_similar_schools, "NDA")
+
         # Test Wellbeing
         wellbeing = Wellbeing()
         tables = [
@@ -285,6 +307,17 @@ class TestDocxExtractor(unittest.TestCase):
         extractor._extract_wellbeing_metrics(wellbeing, [], tables)
         self.assertEqual(wellbeing.sense_of_connectedness_4_6_percentage, "NDA")
         self.assertEqual(wellbeing.sense_of_connectedness_4_6_similar_schools, "NDP")
+
+        # Test Wellbeing Text Fallback
+        wellbeing_text = Wellbeing()
+        metrics = [
+            "Sense of Connectedness", "Years 4", "to", "6",
+            "School percentage", "NDA",
+            "Similar Schools average", "NDP"
+        ]
+        extractor._extract_wellbeing_metrics(wellbeing_text, metrics, [])
+        self.assertEqual(wellbeing_text.sense_of_connectedness_4_6_percentage, "NDA")
+        self.assertEqual(wellbeing_text.sense_of_connectedness_4_6_similar_schools, "NDP")
 
         # Test Engagement
         engagement = Engagement()
