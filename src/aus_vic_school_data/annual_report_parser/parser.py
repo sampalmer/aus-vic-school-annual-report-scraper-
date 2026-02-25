@@ -225,23 +225,7 @@ class DocxExtractor:
                              if match and float(match.group(0)) <= 50: return match.group(0)
                     return None
                  
-                 def get_similar_val_num(tbl):
-                    for r_idx, row in enumerate(tbl):
-                        row_text = " ".join(row)
-                        # Relaxed match for VCE Mean Study Score
-                        if "Similar Schools" in row_text:
-                            if 0 <= val_col_idx < len(row):
-                                 val = row[val_col_idx]
-                                 match = re.search(r"(\d{1,2}\.\d{1,2})", val)
-                                 if match and float(match.group(0)) <= 50: return match.group(0)
-                            # Fallback
-                            for cell in row:
-                                 match = re.search(r"(\d{1,2}\.\d{1,2})", cell)
-                                 if match and float(match.group(0)) <= 50: return match.group(0)
-                    return None
-
                  if learning.vce_mean_study_score is None: learning.vce_mean_study_score = get_val_num(table)
-                 if learning.vce_mean_study_score_similar_schools is None: learning.vce_mean_study_score_similar_schools = get_similar_val_num(table)
 
         # 2. Text Extraction (Fallback and for Primary)
         for i, text in enumerate(metrics):

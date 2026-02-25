@@ -35,7 +35,6 @@ class Learning:
     vce_completion_rate: Optional[str] = None
     vce_completion_rate_similar_schools: Optional[str] = None
     vce_mean_study_score: Optional[str] = None
-    vce_mean_study_score_similar_schools: Optional[str] = None
 
 @dataclass
 class Wellbeing:
@@ -69,10 +68,8 @@ class SchoolProfile:
     eal_percentage: Optional[str] = None
     aboriginal_percentage: Optional[str] = None
     parent_satisfaction_school_percentage: Optional[str] = None
-    parent_satisfaction_similar_schools: Optional[str] = None
     parent_satisfaction_state_average: Optional[str] = None
     school_climate_school_percentage: Optional[str] = None
-    school_climate_similar_schools: Optional[str] = None
     school_climate_state_average: Optional[str] = None
 
 @dataclass
