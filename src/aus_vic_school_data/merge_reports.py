@@ -60,10 +60,16 @@ def process_reports(csv_path, reports_dir, output_path):
     merged_schools = []
     for school in schools:
         school_no = school.get('School_No')
+        entity_type = school.get('Entity_Type')
         merged_school = school.copy()
         
         # We left-join the reports: if not found, we keep the original data but empty columns
-        report_data = reports_data.get(school_no, {})
+        # Only public schools (Entity_Type == '1') have these reports, preventing mismatches with Catholic/Independent schools that share the same School_No
+        if entity_type == '1':
+            report_data = reports_data.get(school_no, {})
+        else:
+            report_data = {}
+            
         for key in extracted_fieldnames:
             merged_school[key] = report_data.get(key, '')
                 
