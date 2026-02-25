@@ -22,7 +22,7 @@ class TestMergeReports(unittest.TestCase):
             writer.writeheader()
             writer.writerows(self.mock_schools)
             
-        # We will use the actual sample-reports folder for testing the extraction logic 
+        # We will use the actual data/sample/ folder for testing the extraction logic 
         # since it's hard to mock real .docx files and we want to ensure integration works
         # The '1886' school number corresponds to primary-sample-report.docx if we rename it
         
@@ -30,7 +30,7 @@ class TestMergeReports(unittest.TestCase):
         os.makedirs(self.reports_dir)
         
         # Copy the sample report and name it 1886.docx to match our mock CSV
-        sample_report = 'sample-reports/primary-sample-report.docx'
+        sample_report = 'data/sample/primary-sample-report.docx'
         if os.path.exists(sample_report):
             shutil.copy(sample_report, os.path.join(self.reports_dir, '1886.docx'))
             

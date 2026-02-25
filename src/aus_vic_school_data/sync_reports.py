@@ -8,8 +8,8 @@ import requests
 import sys
 
 # Configuration
-CSV_FILE = 'sources/school-locations.csv'
-OUTPUT_DIR = 'annual-reports'
+CSV_FILE = 'data/raw/school_locations.csv'
+OUTPUT_DIR = 'data/raw/annual_reports'
 BASE_URL = 'https://www.vrqa.vic.gov.au/StateRegister/Provider.aspx/GetFile'
 
 # Ensure output directory exists
@@ -52,7 +52,7 @@ def main():
 
             output_filename = os.path.join(OUTPUT_DIR, f'{school_no}.docx')
             
-            # 5. Skips school if annual-reports/<schoolno>.docx already exists
+            # 5. Skips school if data/raw/annual_reports/<schoolno>.docx already exists
             if os.path.exists(output_filename):
                 print(f'Skipping {school_no}: Report already exists.')
                 continue

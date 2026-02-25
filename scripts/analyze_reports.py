@@ -10,7 +10,7 @@ def get_elem_text(elem):
 
 def analyze_report(filename):
     print(f'\n=== {filename} ===')
-    doc = docx.Document(f'sample-reports/{filename}')
+    doc = docx.Document(f'data/sample/{filename}')
     body = doc.element.body
     children = list(body)
 

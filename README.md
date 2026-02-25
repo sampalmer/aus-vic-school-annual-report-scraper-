@@ -30,7 +30,7 @@ pip install -e .
 ### 1. Prepare Source Data
 
 Download the [Victorian School Locations](https://discover.data.vic.gov.au/dataset/school-locations-2025) dataset and save it as:
-`sources/school-locations.csv`
+`data/raw/school_locations.csv`
 
 ### 2. Synchronize Annual Reports
 
@@ -39,16 +39,16 @@ Run the sync script to download the annual reports for all schools in the datase
 ```shell
 sync-annual-reports
 ```
-This will download the `.docx` report files into the `./annual-reports/` directory.
+This will download the `.docx` report files into the `./data/raw/annual_reports/` directory.
 
 ### 3. Merge Data
 
 After downloading the reports, extract their data and merge it with the original school locations dataset:
 
 ```shell
-merge-annual-reports --csv sources/school-locations.csv --reports annual-reports --output combined_school_data.csv
+merge-annual-reports --csv data/raw/school_locations.csv --reports data/raw/annual_reports --output data/processed/combined_school_data.csv
 ```
-This will generate a `combined_school_data.csv` file, which contains all the original school location columns alongside the newly extracted performance summary metrics from the `.docx` reports.
+This will generate a `data/processed/combined_school_data.csv` file, which contains all the original school location columns alongside the newly extracted performance summary metrics from the `.docx` reports.
 
 ## Running Tests
 

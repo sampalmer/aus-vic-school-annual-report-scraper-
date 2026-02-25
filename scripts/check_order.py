@@ -39,4 +39,4 @@ def check_order(file_path):
                  print("Found a Table inside the section!")
 
 if __name__ == "__main__":
-    check_order('sample-reports/primary-sample-report.docx')
+    check_order('data/sample/primary-sample-report.docx')

@@ -3,7 +3,7 @@ from aus_vic_school_data.annual_report_parser.parser import DocxExtractor
 
 class TestDocxExtractor(unittest.TestCase):
     def test_extract_performance_summary_data_secondary(self):
-        extractor = DocxExtractor('sample-reports/secondary-sample-report.docx')
+        extractor = DocxExtractor('data/sample/secondary-sample-report.docx')
         data = extractor.extract_performance_summary_data()
         
         # Profile
@@ -79,7 +79,7 @@ class TestDocxExtractor(unittest.TestCase):
 
 
     def test_extract_performance_summary_data_pri_sec(self):
-        extractor = DocxExtractor('sample-reports/pri-sec-sample-report.docx')
+        extractor = DocxExtractor('data/sample/pri-sec-sample-report.docx')
         data = extractor.extract_performance_summary_data()
 
         # Profile
@@ -172,7 +172,7 @@ class TestDocxExtractor(unittest.TestCase):
 
 
     def test_extract_performance_summary_data(self):
-        extractor = DocxExtractor('sample-reports/primary-sample-report.docx')
+        extractor = DocxExtractor('data/sample/primary-sample-report.docx')
         data = extractor.extract_performance_summary_data()
         
         # Profile

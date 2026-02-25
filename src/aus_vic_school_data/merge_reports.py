@@ -80,9 +80,9 @@ def process_reports(csv_path, reports_dir, output_path):
 
 def main():
     parser = argparse.ArgumentParser(description="Merge extracted annual report data with school locations CSV")
-    parser.add_argument("--csv", default="sources/school-locations.csv", help="Path to the source CSV file")
-    parser.add_argument("--reports", default="annual-reports", help="Directory containing the DOCX reports")
-    parser.add_argument("--output", default="combined_school_data.csv", help="Output combined CSV file path")
+    parser.add_argument("--csv", default="data/raw/school_locations.csv", help="Path to the source CSV file")
+    parser.add_argument("--reports", default="data/raw/annual_reports", help="Directory containing the DOCX reports")
+    parser.add_argument("--output", default="data/processed/combined_school_data.csv", help="Output combined CSV file path")
     args = parser.parse_args()
     
     process_reports(args.csv, args.reports, args.output)
